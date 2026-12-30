@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>wienerberger – Zóna Fotó</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #e30613;
+      --primary-hover: #c00510;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: var(--card-hover); color: var(--text); }
+    .btn-secondary:hover { background: #475569; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-big { width: 100%; padding: 18px; font-size: 1.05rem; border-radius: 16px; }
+
+    /* Fő akció gombok rácsa */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .btn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    /* Kereső mező */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px 10px 38px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    /* Lenyló szűrők */
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-field label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Kategória / Terület választó gombok */
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .category-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+      border-color: var(--primary);
+      background: rgba(227, 6, 19, 0.2);
+      color: #fca5a5;
+    }
+
+    /* Zóna választó gombok */
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .zone-btn {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zone-btn.active {
+      border-color: var(--primary);
+      background: rgba(227, 6, 19, 0.2);
+      color: #fca5a5;
+    }
+
+    /* Galéria */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .photo-info {
+      padding: 8px;
+      font-size: 0.82rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      align-self: flex-start;
+    }
+
+    .badge-cat {
+      background: var(--card-hover);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .photo-title {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.88rem;
+      word-break: break-word;
+      margin-top: 2px;
+    }
+
+    .note-text {
+      color: var(--muted);
+      word-break: break-word;
+      font-size: 0.8rem;
+    }
+
+    .photo-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 4px;
+      padding: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modál */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal h2 { font-size: 1.15rem; margin-bottom: 6px; }
+    .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+
+    .modal label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin: 4px 0 10px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 0;
+      font-size: 0.9rem;
+    }
+
+    #cameraInput, #galleryInput { display: none; }
+    #viewerImg { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 8px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="wienerberger logó">
+          <rect width="40" height="40" rx="8" fill="#E30613"/>
+          <path d="M8 12H13.5L16.5 23.5L20 12H24L27.5 23.5L30.5 12H35L29.5 29H25.2L22 18.2L18.8 29H14.5L8 12Z" fill="white" transform="translate(-1.5, 0)"/>
+        </svg>
+        <h1>wienerberger</h1>
+      </div>
+    </header>
+
+    <!-- Fő kártya: két nagy gomb egymás mellett (mobilon egymás alatt) -->
+    <div class="card">
+      <div class="btn-grid">
+        <button class="btn btn-big" id="startCaptureBtn">📸 Fotó készítése</button>
+        <button class="btn btn-secondary btn-big" id="startGalleryBtn">🖼️ Kép hozzáadása</button>
+      </div>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+      <input type="file" id="galleryInput" accept="image/*" />
+    </div>
+
+    <!-- Kereső, szűrők és galéria -->
+    <div class="card">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Keresés név, terület, zóna, megjegyzés vagy dátum alapján..." />
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label for="categorySelect">Terület szűrés</label>
+          <select id="categorySelect"></select>
+        </div>
+        <div class="filter-field">
+          <label for="zoneSelect">Zóna szűrés</label>
+          <select id="zoneSelect"></select>
+        </div>
+      </div>
+
+      <div id="gallery" class="gallery"></div>
+    </div>
+  </div>
+
+  <!-- 1. Terület (kategória) választó ablak -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal">
+      <h2>Melyik területen készül a fotó?</h2>
+      <p class="modal-sub">Válassz egyet a folytatáshoz:</p>
+      <div class="category-list" id="categoryButtons"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="cancelCategoryBtn">Mégse</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Zóna választó ablak -->
+  <div class="modal-backdrop" id="zoneModal">
+    <div class="modal">
+      <h2 id="zoneModalTitle">Melyik zónában készül a fotó?</h2>
+      <p class="modal-sub" id="zoneModalSub"></p>
+      <div class="zone-grid" id="zoneButtons"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="backToCategoryBtn">⬅️ Vissza</button>
+        <button class="btn btn-secondary btn-sm" id="cancelZoneBtn">Mégse</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Név és megjegyzés megadása kép után -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h2 id="noteModalTitle">Kép adatai</h2>
+      <img id="previewThumb" alt="Előnézet" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:8px;" />
+      <label for="titleInput">Hiba jelenség</label>
+      <input type="text" id="titleInput" placeholder="Pl. Repedt tégla, Szállítószalag hiba..." />
+      <label for="noteInput">Megjegyzés (opcionális)</label>
+      <textarea id="noteInput" rows="3" placeholder="Írd le a hiba részleteit..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="cancelNoteBtn">Elvetés</button>
+        <button class="btn btn-success btn-sm" id="saveNoteBtn">Mentés a mappába</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Nagyított kép néző -->
+  <div class="modal-backdrop" id="viewerModal">
+    <div class="modal" style="max-width:600px;">
+      <h2 id="viewerTitle">Kép</h2>
+      <img id="viewerImg" alt="Nagyított kép" />
+      <p class="photo-title" id="viewerName" style="margin-bottom:4px; font-size:1rem;"></p>
+      <p class="note-text" id="viewerNote" style="margin-bottom:6px;"></p>
+      <p class="photo-date" id="viewerDate" style="margin-bottom:12px; border:none; padding:0;"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary btn-sm" id="closeViewerBtn">Bezárás</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = ['Égetett csomagolás', 'Égetett ürítés', 'Száraz rakás', 'Nyers gyártás'];
+    const ZONES = ['H', 'J', 'K', 'L', 'M', 'N'];
+    const STORAGE_KEY = 'zona_foto_kepek_v1';
+
+    let photos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let activeCategory = 'ALL';
+    let activeFolder = 'ALL';
+    let searchQuery = '';
+    let selectedCategory = null;
+    let selectedZone = null;
+    let pendingSource = 'camera'; // 'camera' vagy 'gallery'
+    let pendingImageData = null;
+    let editingId = null;
+
+    const cameraInput = document.getElementById('cameraInput');
+    const galleryInput = document.getElementById('galleryInput');
+    const searchInput = document.getElementById('searchInput');
+    const categorySelect = document.getElementById('categorySelect');
+    const zoneSelect = document.getElementById('zoneSelect');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    categorySelect.addEventListener('change', (e) => {
+      activeCategory = e.target.value;
+      render();
+    });
+
+    zoneSelect.addEventListener('change', (e) => {
+      activeFolder = e.target.value;
+      render();
+    });
+
+    // Terület gombok generálása
+    const categoryButtonsEl = document.getElementById('categoryButtons');
+    CATEGORIES.forEach((cat) => {
+      const b = document.createElement('button');
+      b.className = 'category-btn';
+      b.textContent = cat;
+      b.addEventListener('click', () => {
+        selectedCategory = cat;
+        closeModal('categoryModal');
+        document.getElementById('zoneModalSub').textContent = `Terület: ${cat}`;
+        openModal('zoneModal');
+      });
+      categoryButtonsEl.appendChild(b);
+    });
+
+    // Zóna gombok generálása
+    const zoneButtonsEl = document.getElementById('zoneButtons');
+    ZONES.forEach((z) => {
+      const b = document.createElement('button');
+      b.className = 'zone-btn';
+      b.textContent = z;
+      b.addEventListener('click', () => {
+        selectedZone = z;
+        closeModal('zoneModal');
+        if (pendingSource === 'gallery') {
+          galleryInput.value = '';
+          galleryInput.click();
+        } else {
+          cameraInput.value = '';
+          cameraInput.click();
+        }
+      });
+      zoneButtonsEl.appendChild(b);
+    });
+
+    document.getElementById('startCaptureBtn').addEventListener('click', () => {
+      pendingSource = 'camera';
+      openModal('categoryModal');
+    });
+
+    document.getElementById('startGalleryBtn').addEventListener('click', () => {
+      pendingSource = 'gallery';
+      openModal('categoryModal');
+    });
+
+    document.getElementById('cancelCategoryBtn').addEventListener('click', () => closeModal('categoryModal'));
+    document.getElementById('cancelZoneBtn').addEventListener('click', () => closeModal('zoneModal'));
+    document.getElementById('backToCategoryBtn').addEventListener('click', () => {
+      closeModal('zoneModal');
+      openModal('categoryModal');
+    });
+
+    function handleImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        compressImage(ev.target.result, (compressed) => {
+          openNoteModal(compressed, selectedCategory, selectedZone);
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    cameraInput.addEventListener('change', handleImageFile);
+    galleryInput.addEventListener('change', handleImageFile);
+
+    function compressImage(dataUrl, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1000;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = dataUrl;
+    }
+
+    function openNoteModal(dataUrl, category, zone, existingTitle = '', existingNote = '', editId = null) {
+      pendingImageData = dataUrl;
+      selectedCategory = category;
+      selectedZone = zone;
+      editingId = editId;
+      const catText = category ? `${category} – ` : '';
+      document.getElementById('noteModalTitle').textContent = editId
+        ? `Adatok szerkesztése (${catText}Zóna ${zone})`
+        : `Mentés: ${catText}Zóna ${zone}`;
+      document.getElementById('previewThumb').src = dataUrl;
+      document.getElementById('titleInput').value = existingTitle;
+      document.getElementById('noteInput').value = existingNote;
+      openModal('noteModal');
+      setTimeout(() => document.getElementById('titleInput').focus(), 100);
+    }
+
+    document.getElementById('cancelNoteBtn').addEventListener('click', () => {
+      pendingImageData = null;
+      editingId = null;
+      closeModal('noteModal');
+    });
+
+    document.getElementById('saveNoteBtn').addEventListener('click', () => {
+      const title = document.getElementById('titleInput').value.trim();
+      const note = document.getElementById('noteInput').value.trim();
+      if (editingId) {
+        const item = photos.find((p) => p.id === editingId);
+        if (item) {
+          item.title = title;
+          item.note = note;
+        }
+      } else if (pendingImageData && selectedZone) {
+        photos.unshift({
+          id: Date.now().toString(),
+          category: selectedCategory || '',
+          zone: selectedZone,
+          title,
+          note,
+          dataUrl: pendingImageData,
+          date: new Date().toLocaleString('hu-HU')
+        });
+      }
+      savePhotos();
+      pendingImageData = null;
+      editingId = null;
+      closeModal('noteModal');
+      render();
+    });
+
+    function savePhotos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(photos));
+      } catch {
+        alert('Betelt a böngésző tárhelye! Törölj vagy tölts le néhány régi képet.');
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.getElementById('closeViewerBtn').addEventListener('click', () => closeModal('viewerModal'));
+
+    function render() {
+      // Terület legördülő
+      const allCats = ['ALL', ...CATEGORIES];
+      categorySelect.innerHTML = '';
+      allCats.forEach((c) => {
+        const count = c === 'ALL' ? photos.length : photos.filter((p) => p.category === c).length;
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c === 'ALL' ? `Összes terület (${count})` : `${c} (${count})`;
+        if (activeCategory === c) opt.selected = true;
+        categorySelect.appendChild(opt);
+      });
+
+      // Zóna legördülő (az aktív terület alapján számolva)
+      const byCategory = activeCategory === 'ALL' ? photos : photos.filter((p) => p.category === activeCategory);
+      const allFolders = ['ALL', ...ZONES];
+      zoneSelect.innerHTML = '';
+      allFolders.forEach((f) => {
+        const count = f === 'ALL' ? byCategory.length : byCategory.filter((p) => p.zone === f).length;
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = f === 'ALL' ? `Összes zóna (${count})` : `Zóna ${f} (${count})`;
+        if (activeFolder === f) opt.selected = true;
+        zoneSelect.appendChild(opt);
+      });
+
+      const galleryEl = document.getElementById('gallery');
+      let filtered;
+
+      if (searchQuery) {
+        // Kereséskor az ÖSSZES mentett fotó között keresünk (terület- és zónaszűrő figyelmen kívül hagyása)
+        filtered = photos.filter((p) => {
+          const titleMatch = (p.title || '').toLowerCase().includes(searchQuery);
+          const noteMatch = (p.note || '').toLowerCase().includes(searchQuery);
+          const catMatch = (p.category || '').toLowerCase().includes(searchQuery);
+          const zoneMatch = (`zóna ${p.zone}`).toLowerCase().includes(searchQuery) || (p.zone || '').toLowerCase().includes(searchQuery);
+          const dateMatch = (p.date || '').toLowerCase().includes(searchQuery);
+          return titleMatch || noteMatch || catMatch || zoneMatch || dateMatch;
+        });
+      } else {
+        // Üres keresőmező esetén az aktív terület- és zónaszűrő érvényesül
+        filtered = activeFolder === 'ALL' ? byCategory : byCategory.filter((p) => p.zone === activeFolder);
+      }
+
+      if (filtered.length === 0) {
+        galleryEl.innerHTML = `<div class="empty" style="grid-column:1/-1;">${searchQuery ? 'Nincs találat a keresésre.' : 'Nincs még kép ebben a mappában.'}</div>`;
+        return;
+      }
+
+      galleryEl.innerHTML = '';
+      filtered.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'photo-item';
+        const displayTitle = p.title ? escapeHtml(p.title) : 'Névtelen kép';
+        const catBadge = p.category ? `<span class="badge badge-cat">${escapeHtml(p.category)}</span>` : '';
+        card.innerHTML = `
+          <img src="${p.dataUrl}" alt="${displayTitle}" />
+          <div class="photo-info">
+            <div class="badges">
+              ${catBadge}
+              <span class="badge">Zóna ${escapeHtml(p.zone)}</span>
+            </div>
+            <div class="photo-title">${displayTitle}</div>
+            <div class="note-text">${p.note ? escapeHtml(p.note) : '<em>Nincs megjegyzés</em>'}</div>
+            <div class="photo-date">🕒 ${escapeHtml(p.date)}</div>
+          </div>
+          <div class="photo-actions">
+            <button class="btn btn-secondary btn-sm" style="flex:1;" data-act="edit">✏️</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" data-act="dl">⬇️</button>
+            <button class="btn btn-danger btn-sm" style="flex:1;" data-act="del">🗑️</button>
+          </div>
+        `;
+
+        card.querySelector('img').addEventListener('click', () => {
+          const catPrefix = p.category ? `${p.category} – ` : '';
+          document.getElementById('viewerTitle').textContent = `${catPrefix}Zóna ${p.zone}`;
+          document.getElementById('viewerImg').src = p.dataUrl;
+          document.getElementById('viewerName').textContent = p.title || 'Névtelen kép';
+          document.getElementById('viewerNote').textContent = p.note || 'Nincs megjegyzés.';
+          document.getElementById('viewerDate').textContent = `Készült: ${p.date}`;
+          openModal('viewerModal');
+        });
+
+        card.querySelector('[data-act="edit"]').addEventListener('click', () => {
+          openNoteModal(p.dataUrl, p.category || '', p.zone, p.title || '', p.note || '', p.id);
+        });
+
+        card.querySelector('[data-act="dl"]').addEventListener('click', () => {
+          const safeCat = (p.category || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9áéíóöőúüű_-]+/gi, '_')
+            .replace(/^_+|_+$/g, '');
+          const safeName = (p.title || 'kep')
+            .toLowerCase()
+            .replace(/[^a-z0-9áéíóöőúüű_-]+/gi, '_')
+            .replace(/^_+|_+$/g, '');
+          const a = document.createElement('a');
+          a.href = p.dataUrl;
+          a.download = `${safeCat ? safeCat + '_' : ''}ZONA_${p.zone}_${safeName || p.id}.jpg`;
+          a.click();
+        });
+
+        card.querySelector('[data-act="del"]').addEventListener('click', () => {
+          if (confirm('Biztosan törlöd ezt a képet?')) {
+            photos = photos.filter((x) => x.id !== p.id);
+            savePhotos();
+            render();
+          }
+        });
+
+        galleryEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
